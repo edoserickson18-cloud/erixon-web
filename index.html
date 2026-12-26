@@ -1,35 +1,180 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ERIXON | Shop</title>
-<style>
-body{margin:4vw;background:#f7f6f1;color:#182722;font:16px system-ui}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{letter-spacing:-2px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:24px;margin:24px 0}img{width:100%;aspect-ratio:1;object-fit:contain;background:white;border-radius:12px}button,input,select{padding:11px;font:inherit;border:1px solid #ccc;border-radius:8px}button{background:#154639;color:white;cursor:pointer}aside{padding:20px;background:#e1ebdb;border-radius:12px}small{color:#526458}
-</style>
-<header><h1>ERIXON</h1><input type=search placeholder="Search products" aria-label="Search products"><a href="#bag">View bag ↓</a></header>
-<small>CLASSROOM DEMO · No real purchases</small><main></main><aside id=bag aria-live=polite></aside>
-<script src="products.js"></script><script>
-const grid=document.querySelector('main'), search=document.querySelector('input'), bag=document.querySelector('aside'), cart=new Map()
-function show(){
-grid.replaceChildren()
-for(const image of new Set(products.map(p=>p[6]))){
-const rows=products.filter(p=>p[6]===image),[name,type,,color,price]=rows[0]
-if(![name,type,color].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))continue
-const el=document.createElement('article')
-el.innerHTML=`<img src="${image}" alt="${name}"><h3>${name} · ₱${price}</h3><p>${color}</p><footer><select aria-label="Size for ${name}">${rows.map(r=>`<option>${r[2]}</option>`).join('')}</select><button>Add to bag</button></footer>`
-el.querySelector('button').onclick=()=>{
-const item=rows[el.querySelector('select').selectedIndex], count=cart.get(item)||0
-if(count>=+item[5])return alert('Stock limit reached')
-cart.set(item,count+1);update()}
-grid.append(el)}
-if(!grid.children.length)grid.textContent='No matching products.'
-}
-function update(){
-let total=0,n=0
-bag.innerHTML='<h2>Shopping bag</h2>'
-for(const [item,count] of cart){
-total+=item[4]*count;n+=count
-const line=document.createElement('p')
-line.textContent=item[0]+' ('+item[2]+') × '+count+' · ₱'+item[4]*count+' '
-const b=document.createElement('button');b.textContent='Remove one'
-b.onclick=()=>{count===1?cart.delete(item):cart.set(item,count-1);update()}
-line.append(b);bag.append(line)}
-bag.append('Total · ₱'+total);document.querySelector('a').textContent='Bag ('+n+') ↓'}
-search.oninput=show;show();update()
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>ERIXON · Member store</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1250px;
+      padding: 3vw;
+      background: #f6f5ef;
+      color: #142e26;
+      font: 16px/1.45 system-ui;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    strong {
+      font: 1000 30px Arial;
+      letter-spacing: -2px;
+    }
+    small {
+      font-weight: 650;
+      letter-spacing: 2px;
+      font-size: 11px;
+    }
+    button,
+    input,
+    select {
+      border: 1px solid #cbcfc9;
+      background: white;
+      border-radius: 9px;
+      padding: 12px;
+      font: inherit;
+      max-width: 100%;
+    }
+    button {
+      background: #123f34;
+      color: white;
+      cursor: pointer;
+      border: none;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #22604e;
+    }
+    button.alt {
+      background: #e4ece6;
+      color: #163b32;
+    }
+    input {
+      width: 100%;
+      margin: 6px 0 16px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 550;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: white;
+      border-radius: 22px;
+      overflow: hidden;
+      max-width: 960px;
+      margin: 7vh auto;
+    }
+    .art {
+      background: #153e33;
+      color: #d4f6b1;
+      display: grid;
+      align-content: center;
+      padding: 9%;
+      gap: 20px;
+    }
+    .art img {
+      border-radius: 50%;
+      width: 100%;
+      transform: rotate(-9deg);
+    }
+    .panel {
+      padding: 12%;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -2px;
+      line-height: 1.06;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+      gap: 16px;
+    }
+    article {
+      background: white;
+      padding: 18px;
+      border-radius: 16px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    article img {
+      width: 100%;
+      max-height: 265px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    nav {
+      justify-content: start;
+      margin-top: 22px;
+    }
+    p {
+      overflow-wrap: anywhere;
+    }
+    #msg {
+      color: #942d12;
+    }
+    form button {
+      width: 100%;
+      margin-top: 8px;
+    }
+    dialog {
+      width: min(420px, 95%);
+      border: none;
+      border-radius: 16px;
+    }
+    dialog::backdrop {
+      background: #10261d88;
+    }
+    footer {
+      margin-top: 34px;
+      font-size: 13px;
+    }
+    body.busy main,
+    body.busy dialog {
+      pointer-events: none;
+      opacity: 0.65;
+    }
+    @media (max-width: 670px) {
+      .hero {
+        display: block;
+        margin: 20px auto;
+      }
+      .art {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px;
+      }
+      .art img {
+        width: 80px;
+      }
+      .panel {
+        padding: 24px;
+      }
+    }
+  </style>
+  <header>
+    <strong>ERIXON</strong><small>PHILIPPINES / MEMBER STORE</small>
+  </header>
+  <p id="msg" role="alert"></p>
+  <main></main>
+  <dialog></dialog>
+  <footer>
+    Classroom demo · Use sample delivery details only. No real charges or
+    shipments.
+  </footer>
+  <script src="config.js"></script>
+  <script src="shop.js"></script>
+</html>
