@@ -1,0 +1,35 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ERIXON | Shop</title>
+<style>
+body{margin:4vw;background:#f7f6f1;color:#182722;font:16px system-ui}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{letter-spacing:-2px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:24px;margin:24px 0}img{width:100%;aspect-ratio:1;object-fit:contain;background:white;border-radius:12px}button,input,select{padding:11px;font:inherit;border:1px solid #ccc;border-radius:8px}button{background:#154639;color:white;cursor:pointer}aside{padding:20px;background:#e1ebdb;border-radius:12px}small{color:#526458}
+</style>
+<header><h1>ERIXON</h1><input type=search placeholder="Search products" aria-label="Search products"><a href="#bag">View bag ↓</a></header>
+<small>CLASSROOM DEMO · No real purchases</small><main></main><aside id=bag aria-live=polite></aside>
+<script src="products.js"></script><script>
+const grid=document.querySelector('main'), search=document.querySelector('input'), bag=document.querySelector('aside'), cart=new Map()
+function show(){
+grid.replaceChildren()
+for(const image of new Set(products.map(p=>p[6]))){
+const rows=products.filter(p=>p[6]===image),[name,type,,color,price]=rows[0]
+if(![name,type,color].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()))continue
+const el=document.createElement('article')
+el.innerHTML=`<img src="${image}" alt="${name}"><h3>${name} · ₱${price}</h3><p>${color}</p><footer><select aria-label="Size for ${name}">${rows.map(r=>`<option>${r[2]}</option>`).join('')}</select><button>Add to bag</button></footer>`
+el.querySelector('button').onclick=()=>{
+const item=rows[el.querySelector('select').selectedIndex], count=cart.get(item)||0
+if(count>=+item[5])return alert('Stock limit reached')
+cart.set(item,count+1);update()}
+grid.append(el)}
+if(!grid.children.length)grid.textContent='No matching products.'
+}
+function update(){
+let total=0,n=0
+bag.innerHTML='<h2>Shopping bag</h2>'
+for(const [item,count] of cart){
+total+=item[4]*count;n+=count
+const line=document.createElement('p')
+line.textContent=item[0]+' ('+item[2]+') × '+count+' · ₱'+item[4]*count+' '
+const b=document.createElement('button');b.textContent='Remove one'
+b.onclick=()=>{count===1?cart.delete(item):cart.set(item,count-1);update()}
+line.append(b);bag.append(line)}
+bag.append('Total · ₱'+total);document.querySelector('a').textContent='Bag ('+n+') ↓'}
+search.oninput=show;show();update()
+</script></html>
